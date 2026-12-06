@@ -5,5 +5,5 @@
               (plano B, abre o aplicativo de e-mail do aluno já preenchido).
    EMAIL_EMPRESA: endereço que recebe cópia; usado só no plano B. No envio automático
               quem manda a cópia é o Apps Script (constante EMAIL_EMPRESA em Code.gs). */
-window.ENVIO_URL = "";
+window.ENVIO_URL = "https://script.google.com/macros/s/AKfycbyo8I9K1nGaSFw9OT4qPmSXQ9Jf-BlxY6bCJFvQ9xsQqDhTfEn4H2EaDZlCoqfdoc2I/exec";
 window.EMAIL_EMPRESA = "";
