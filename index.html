@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curso NR-11 — Operador de Empilhadeira</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F3EE; --card:#FFFDF8; --ink:#1F2328; --soft:#4A5260; --line:#DDD7CB;
+  --dark:#23282E; --accent:#F2B705; --accent-ink:#1F2328; --ok:#2E7D4F; --bad:#B3261E;
+  --okbg:#E6F2EA; --badbg:#FBE9E7; --chip:#ECE8DF;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16191C; --card:#1F2327; --ink:#EDEBE6; --soft:#B4B9C0; --line:#343A40;
+    --dark:#0F1113; --chip:#2A2F34; --okbg:#173023; --badbg:#3A1C19; --ok:#7BD39C; --bad:#F29B91;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16191C; --card:#1F2327; --ink:#EDEBE6; --soft:#B4B9C0; --line:#343A40;
+  --dark:#0F1113; --chip:#2A2F34; --okbg:#173023; --badbg:#3A1C19; --ok:#7BD39C; --bad:#F29B91;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Public Sans',Arial,sans-serif;font-size:17px;line-height:1.55}
+h1,h2,h3{font-family:'Oswald',Arial,sans-serif;font-weight:600;line-height:1.15;margin:0}
+a{color:inherit}
+.top{background:var(--dark);color:#F5F3EE;position:sticky;top:0;z-index:5}
+.top-in{max-width:880px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.brand{font-family:'Oswald',Arial,sans-serif;font-size:19px;letter-spacing:.5px;flex:1;cursor:pointer}
+.brand b{color:var(--accent)}
+.prog{height:6px;background:#3A4047}
+.prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.pct{font-size:14px;color:#C9CFD6;white-space:nowrap}
+main{max-width:880px;margin:0 auto;padding:24px 16px 80px}
+.hero{background:var(--dark);color:#F5F3EE;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:1fr;margin-bottom:20px}
+.hero img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+.hero .tx{padding:22px}
+.hero h1{font-size:32px;margin-bottom:8px}
+.hero p{color:#C9CFD6;margin:0}
+.notice{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:10px;padding:14px 16px;margin:16px 0;font-size:16px}
+.mods{display:grid;gap:12px;margin-top:16px}
+.mod{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;text-align:left;width:100%;color:inherit;font:inherit}
+.mod:disabled{cursor:not-allowed;opacity:.55}
+.mod .n{flex:none;width:42px;height:42px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-family:'Oswald',Arial,sans-serif;font-size:20px}
+.mod.done .n{background:var(--ok);color:#fff}
+.mod.cur .n{background:var(--accent);color:var(--accent-ink)}
+.mod h3{font-size:20px}
+.mod small{color:var(--soft);display:block}
+.mod .st{margin-left:auto;font-size:14px;color:var(--soft);text-align:right;flex:none}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#8A6A00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .eyebrow{color:var(--accent)}}
+:root[data-theme="dark"] .eyebrow{color:var(--accent)}
+.mhead{margin-bottom:18px}
+.mhead h2{font-size:30px;margin-top:4px}
+.lesson{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}
+.lesson img{width:100%;display:block;border-bottom:1px solid var(--line);background:#fff}
+.lesson .tx{padding:16px 18px}
+.lesson h3{font-size:22px;margin-bottom:8px}
+.lesson ul{margin:6px 0 0;padding-left:20px}
+.lesson li{margin:4px 0}
+.lesson p{margin:6px 0}
+.tag{display:inline-block;font-size:13px;background:var(--chip);border-radius:20px;padding:2px 10px;margin-top:8px;color:var(--soft)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;padding:12px}
+.gallery img{border:1px solid var(--line);border-radius:8px;width:100%}
+.btn{display:inline-block;border:0;border-radius:10px;padding:13px 20px;font:600 17px 'Public Sans',Arial,sans-serif;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn.sec{background:var(--chip);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.q h4{margin:0 0 10px;font-size:18px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin:8px 0;cursor:pointer}
+.opt input{margin-top:5px;flex:none}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.fb{font-size:15px;margin-top:6px}
+.result{border-radius:12px;padding:16px 18px;margin:16px 0;font-weight:600}
+.result.ok{background:var(--okbg);color:var(--ok)}
+.result.no{background:var(--badbg);color:var(--bad)}
+label.f{display:block;font-weight:600;margin:14px 0 4px}
+input.t{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.cert{background:#FFFDF8;color:#1F2328;border:2px solid #1F2328;border-radius:12px;padding:26px 22px;margin-top:18px;position:relative}
+.cert:before{content:"";position:absolute;inset:6px;border:1px solid #C9A227;border-radius:8px;pointer-events:none}
+.cert h2{font-size:26px;text-align:center}
+.cert .sub{text-align:center;color:#4A5260;margin:4px 0 16px}
+.cert table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+.cert td{border-top:1px solid #DDD7CB;padding:6px 4px}
+.cert td:last-child{text-align:right}
+.cert .warn{font-size:14px;margin-top:14px;color:#4A5260}
+.cert .code{font-family:monospace;font-size:15px}
+.err{color:var(--bad);font-size:15px;margin-top:6px}
+.send{margin-top:16px;padding:12px 16px;border-radius:10px;background:var(--chip);font-size:15px}
+.send p{margin:0 0 4px}
+.send.ok{background:var(--okbg);color:var(--ok)}
+.send.bad{background:var(--badbg);color:var(--bad)}
+a.btn{text-decoration:none}
+.reflect{background:var(--dark);color:#F5F3EE;border-radius:12px;padding:18px;margin-bottom:18px}
+.reflect ol{margin:8px 0 0;padding-left:22px}
+@media (min-width:720px){ .hero{grid-template-columns:1.1fr 1fr} .hero img{height:100%;aspect-ratio:auto} .hero .tx{padding:28px;align-self:center} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand" id="home">CURSO <b>NR-11</b> · OPERADOR DE EMPILHADEIRA</div>
+    <div class="pct" id="pct">0%</div>
+  </div>
+  <div class="prog"><i id="bar"></i></div>
+</header>
+<main id="app"></main>
+<script src="config.js"></script>
+
+<script>
+const MODS = [
+ {id:1, title:"Introdução à empilhadeira", sub:"Objetivos, operador e princípios de funcionamento", lessons:[
+   {img:2, h:"Objetivos do treinamento", list:["Sensibilizar os operadores de empilhadeira quanto à necessidade de neutralizar ao máximo a possibilidade de provocar acidentes.","Adotar procedimentos de rotina pautados pelas normas de segurança.","Cumprir o disposto na NR-11 da Portaria 3.214/78 do MTb."]},
+   {img:3, h:"Responsabilidade", p:["Obrigação de responder por seus próprios atos ou por atos de outrem, estando vinculado por lei ou contrato."]},
+   {img:4, h:"Operador", p:["Pessoa habilitada e treinada, com conhecimento técnico e funcional do equipamento."]},
+   {img:5, h:"O que é uma empilhadeira?", p:["Um veículo autopropulsor com três rodas, pelo menos, projetado para levantar, transportar e posicionar materiais."]},
+   {img:6, h:"Empilhadeira", list:["Equipamento dotado de garfos e outros sistemas de sustentação de carga.","É um veículo de grande utilidade, pois substitui, com vantagens, talhas, pontes rolantes, monovias e também o próprio homem, pois realiza tarefas que ocupariam vários homens.","Seu custo e manutenção são elevados. O operador tem em suas mãos, diariamente, um patrimônio inestimável."]},
+   {img:7, h:"Princípios de funcionamento", list:["É construída sob o princípio da gangorra: a carga colocada nos garfos é equilibrada pelo peso da máquina.","O centro de rotação, ou o apoio da gangorra, é o centro das rodas dianteiras."]},
+   {img:8, h:"Contrapeso e capacidade", list:["O contrapeso é formado pela própria estrutura do veículo (combustão) ou pela bateria (elétrica).","A capacidade de elevação de uma empilhadeira é afetada pelo peso da carga e pela distância do centro de gravidade da carga (centro da carga)."]}
+ ], quiz:[
+   {q:"O que é um operador de empilhadeira?", o:["Qualquer funcionário do armazém","Pessoa habilitada e treinada, com conhecimento técnico e funcional do equipamento","Quem tem carteira de motorista de carro","O responsável pela manutenção da máquina"], a:1},
+   {q:"A empilhadeira é construída sob qual princípio?", o:["Princípio da alavanca de roldana","Princípio da gangorra","Princípio do pêndulo","Princípio hidráulico de Pascal"], a:1},
+   {q:"Onde fica o centro de rotação (o apoio da gangorra) da empilhadeira?", o:["No centro das rodas traseiras","No assento do operador","No centro das rodas dianteiras","Na ponta dos garfos"], a:2},
+   {q:"Na empilhadeira elétrica, o que forma o contrapeso?", o:["A bateria","Os garfos","O tanque de gás","A cabine"], a:0},
+   {q:"O que afeta a capacidade de elevação de uma empilhadeira?", o:["Só a cor da carga","O peso da carga e a distância do centro de gravidade da carga","Apenas a altura do operador","O horário de trabalho"], a:1}
+ ]},
+ {id:2, title:"Legislação", sub:"CLT, artigo 157, e a NR-11", lessons:[
+   {img:9, h:"CLT (Lei 5.452/1943), art. 157 — cabe às empresas", list:["Cumprir e fazer cumprir as normas de segurança e medicina do trabalho.","Instruir os empregados, através de ordens de serviço, quanto às precauções a tomar no sentido de evitar acidentes do trabalho ou doenças ocupacionais.","Adotar as medidas que lhes sejam determinadas pelo órgão regional competente.","Facilitar o exercício da fiscalização pela autoridade competente."]},
+   {img:10, h:"CLT — cabe aos empregados", list:["Observar as normas de segurança e medicina do trabalho, inclusive as instruções do empregador.","Colaborar com a empresa na aplicação dos dispositivos de segurança.","Constitui ato faltoso do empregado a recusa injustificada: (a) à observância das instruções expedidas pelo empregador; (b) ao uso dos equipamentos de proteção individual fornecidos pela empresa."]},
+   {img:11, h:"NR-11 — Transporte, movimentação, armazenagem e manuseio de materiais", list:["11.1 — Normas de segurança para a operação de empilhadeiras, entre outros.","11.1.3.2 — Em todo equipamento será indicada, em lugar visível, a carga máxima de trabalho permitida.","11.1.5 — Nos equipamentos de transporte com força motriz própria, o operador deverá receber treinamento específico, dado pela empresa, que o habilitará nessa função.","11.1.6 — Os operadores de equipamentos de transporte motorizado deverão ser habilitados e só poderão dirigir se, durante o horário de trabalho, portarem um cartão de identificação, com nome e fotografia, em lugar visível."]},
+   {img:12, h:"NR-11 — Armazenamento de materiais", list:["11.3.2 — O material armazenado deverá ser disposto de forma a evitar a obstrução de portas, equipamentos contra incêndio, saídas de emergência etc.","11.3.3 — Material empilhado deverá ficar afastado das estruturas laterais do prédio a uma distância de pelo menos 0,50 m (cinquenta centímetros).","11.3.5 — A disposição da carga não deverá dificultar o trânsito, a iluminação e o acesso às saídas de emergência."]},
+   {img:13, h:"NR-11 — Cartão, buzina e inspeção", list:["11.1.6.1 — O cartão terá a validade de 1 (um) ano, salvo imprevisto, e, para a revalidação, o empregado deverá passar por exame de saúde completo, por conta do empregador.","11.1.7 — Os equipamentos de transporte motorizados deverão possuir sinal de advertência sonora (buzina).","11.1.8 — Todos os transportadores industriais serão permanentemente inspecionados, e as peças defeituosas ou que apresentem deficiências deverão ser imediatamente substituídas."]}
+ ], quiz:[
+   {q:"Segundo o art. 157 da CLT, o que cabe às empresas?", o:["Instruir os empregados quanto às precauções para evitar acidentes do trabalho","Dispensar o uso de EPI quando o trabalho for rápido","Deixar a fiscalização a cargo dos empregados","Treinar apenas os operadores mais novos"], a:0},
+   {q:"A recusa injustificada do empregado em usar o EPI fornecido pela empresa é:", o:["Permitida, se ele assinar um termo","Um ato faltoso do empregado","Responsabilidade só da empresa","Irrelevante para a segurança"], a:1},
+   {q:"Pela NR-11, o cartão de identificação do operador deve ter:", o:["Apenas o número da matrícula","Nome e fotografia, usado em lugar visível","O telefone do supervisor","A placa da empilhadeira"], a:1},
+   {q:"Qual a validade do cartão de identificação do operador?", o:["6 meses","1 ano, com exame de saúde completo para revalidar","5 anos","Não tem validade"], a:1},
+   {q:"A que distância mínima das estruturas laterais do prédio deve ficar o material empilhado?", o:["0,10 m","0,25 m","0,50 m","2,00 m"], a:2},
+   {q:"Que item os equipamentos de transporte motorizados devem obrigatoriamente possuir?", o:["Rádio","Sinal de advertência sonora (buzina)","Ar-condicionado","Porta-copos"], a:1}
+ ]},
+ {id:3, title:"Direção defensiva e acidentes", sub:"Como evitar acidentes, o que eles custam e quem responde", reflect:true, lessons:[
+   {img:16, h:"Direção defensiva", p:["“Direção defensiva” é dirigir de modo a evitar acidentes, apesar das ações incorretas dos outros e das condições adversas.","“Motorista defensivo” é aquele que adota um procedimento preventivo, sempre com cautela e civilidade, fazendo com que o trânsito seja um espaço de convívio cada vez mais seguro."]},
+   {img:17, h:"Acidente", p:["Conforme a ABNT, acidente é todo acontecimento casual, fortuito e imprevisto, causando prejuízos materiais ou pessoais."]},
+   {img:18, h:"Acidentes de trabalho", list:["Imprevisto, inesperado, indesejado.","Acontece na execução do serviço.","Causa ferimentos, lesões, mortes.","Tem efeitos e prejuízos imediatos."]},
+   {img:19, h:"Quanto custa o acidente?", p:["<b>Para o trabalhador:</b> lesão e ferimento, problemas de saúde, incapacidade para trabalhar, afastamento, traumas psicológicos, redução do salário, dificuldades para a família.","<b>Para a empresa:</b> perdas materiais, custos de reposição, perda de produtividade, moral da equipe, treinamento de um novo profissional, imagem da empresa.","<b>Para a sociedade:</b> custos de Previdência Social e custos sociais."]},
+   {gallery:[20,21,22,23,24,25,26], h:"Exemplos de acidentes com empilhadeiras", p:["As imagens abaixo mostram acidentes reais e simulados: tombamentos, quedas de carga e atropelamentos. A maior parte poderia ter sido evitada com as regras deste curso."]},
+   {img:28, h:"Responsabilidade no acidente", list:["<b>Culpa:</b> o agente deu causa por negligência, imprudência ou imperícia.","<b>Dolo:</b> o agente quis ou assumiu o resultado.","<b>Civil:</b> reparação do dano ou indenização.","<b>Criminal:</b> reclusão ou multa."]},
+   {img:29, h:"Responsabilidade no Código Civil", list:["Art. 186 — Quem causa dano a outrem comete ato ilícito.","Art. 927 — Quem causa dano a outrem fica obrigado a repará-lo.","Art. 932 — Responsabilidade solidária pela reparação (por exemplo, do empregador por atos de seus empregados)."], note:"Código Civil: Lei 10.406/2002."}
+ ], quiz:[
+   {q:"O que é direção defensiva?", o:["Dirigir sempre devagar, mesmo sem necessidade","Dirigir de modo a evitar acidentes, apesar das ações incorretas dos outros e das condições adversas","Dirigir apenas quando o supervisor estiver presente","Usar a buzina o tempo todo"], a:1},
+   {q:"Qual destas é uma característica do acidente de trabalho?", o:["É planejado","Acontece na execução do serviço","Só causa prejuízo material","Só acontece fora da empresa"], a:1},
+   {q:"Quando o agente deu causa ao acidente por negligência, imprudência ou imperícia, há:", o:["Dolo","Culpa","Caso fortuito","Nenhuma responsabilidade"], a:1},
+   {q:"Quando o agente quis ou assumiu o resultado, há:", o:["Culpa","Dolo","Imperícia","Acidente casual"], a:1},
+   {q:"A responsabilidade civil no acidente leva a:", o:["Reparação do dano ou indenização","Apenas uma advertência verbal","Troca de função","Nada, se ninguém se ferir"], a:0}
+ ]},
+ {id:4, title:"Checklist de inspeção", sub:"A verificação antes de cada turno", lessons:[
+   {img:31, h:"Para que serve o checklist", p:["O checklist de empilhadeira é usado para inspecionar as condições mecânicas do equipamento antes que ele seja utilizado. É dividido em itens básicos e de segurança, que devem ser assinalados no formulário e encaminhados para as ações pertinentes a cada item.","A verificação de segurança é feita pelo operador no começo de cada turno, e a inspeção deve ser concluída antes da partida."]},
+   {img:32, h:"Itens inspecionados", p:["Direção, freios, buzina, luzes, sinalização, garfos, correntes, mangueiras, pneus, níveis de óleo e água, bateria ou cilindro de gás, entre outros. Veja na foto como cada item é verificado."]},
+   {img:33, h:"O formulário de inspeção diária", p:["O formulário traz os dados do dia (data, hora, turno, horímetro inicial e final), os itens de segurança e os itens básicos, e a assinatura do operador."]},
+   {img:34, h:"Exemplo preenchido", p:["Cada item recebe OK (conforme), NC (não conforme) ou NA (não se aplica).","<b>Caso exista classificação NC nos itens de segurança, a máquina deve ser paralisada imediatamente e encaminhada para a manutenção.</b>"]},
+   {img:35, h:"Registro de não conformidade", p:["No exemplo, a buzina não estava funcionando: a máquina foi paralisada, aguardando manutenção. O registro traz data, hora, a ocorrência e a ciência da manutenção."]}
+ ], quiz:[
+   {q:"Quando o operador deve fazer o checklist de segurança?", o:["Uma vez por semana","No começo de cada turno, antes da partida","Só quando a máquina apresentar defeito","No fim do expediente"], a:1},
+   {q:"Um item de segurança foi marcado como NC (não conforme). O que fazer?", o:["Continuar operando com cuidado","Paralisar a máquina imediatamente e encaminhar para a manutenção","Anotar e resolver no fim do mês","Pedir a outro operador para usar a máquina"], a:1},
+   {q:"O checklist de empilhadeira é dividido em:", o:["Itens básicos e itens de segurança","Itens de limpeza e itens de pintura","Itens do operador e itens do cliente","Só itens elétricos"], a:0},
+   {q:"No exemplo do curso, a buzina não funcionava. O que aconteceu com a máquina?", o:["Foi liberada para uso","Foi paralisada, aguardando manutenção","Foi usada só no período da tarde","Teve a buzina retirada"], a:1}
+ ]},
+ {id:5, title:"Regras gerais de operação", sub:"O que fazer e o que nunca fazer", lessons:[
+   {img:37, h:"Transporte da carga", list:["Evite carregar material solto: ele deve ser transportado em recipiente próprio ou plataforma com proteção lateral.","Não arraste a carga sobre o piso, muito menos a empurre."]},
+   {img:38, h:"Peso e frenagem", list:["Nunca tente movimentar cargas em excesso ou acrescentar mais contrapeso à empilhadeira.","Tome cuidado ao brecar: a empilhadeira carregada pode tombar ou projetar a carga."]},
+   {img:39, h:"Curvas, arrancadas e paradas", list:["Não faça curvas em alta velocidade: a empilhadeira não tem suspensão e pode capotar.","Não arranque de forma brusca nem pare nessa condição."]},
+   {img:40, h:"Passagens e carga centralizada", list:["Não obstrua a passagem de pessoas ou os equipamentos de incêndio.","Assegure-se de que a carga está centralizada antes de levantá-la: uma carga instável é perigosa!"]},
+   {img:41, h:"Pessoas e espaço", list:["Não passe a carga por cima de pessoas e não permita que pessoas passem sob os garfos ou permaneçam nas proximidades.","Certifique-se de que há espaço suficiente para levantar e manobrar a carga. Preste atenção ao patrimônio da empresa!"]},
+   {img:42, h:"Carga segura", list:["Verifique se a carga está segura, especialmente no caso de cargas soltas.","Erga os garfos lentamente para que a carga se mantenha estável, e nunca use apenas um deles."]},
+   {img:43, h:"Passageiros", list:["Jamais permita passageiros nos garfos ou em qualquer outra parte da empilhadeira: ela só tem um assento, e é o do operador!","Não permita que ninguém passe ou fique embaixo da carga."]},
+   {img:44, h:"Piso e condições da máquina", list:["Antes de iniciar os trabalhos, verifique as condições da empilhadeira.","Evite a passagem por buracos, manchas de óleo e materiais soltos que possam fazer a empilhadeira derrapar ou tombar."]},
+   {img:45, h:"Ao estacionar", list:["Quando não houver mais trabalho, a empilhadeira deve ser estacionada, com a chave desligada e retirada, freios acionados e controles em ponto neutro, para que não seja operada por pessoas não autorizadas.","Mantenha os garfos abaixados e o freio de estacionamento acionado."]}
+ ], quiz:[
+   {q:"Um colega pede carona nos garfos até o outro lado do galpão. O que fazer?", o:["Levar, se for devagar","Recusar: a empilhadeira só tem um assento, o do operador","Levar, se ele segurar firme","Levar só em linha reta"], a:1},
+   {q:"Por que não se deve fazer curvas em alta velocidade?", o:["Porque gasta mais combustível","Porque a empilhadeira não tem suspensão e pode capotar","Porque faz barulho","Porque desgasta a pintura"], a:1},
+   {q:"A carga está acima da capacidade. O que é correto?", o:["Acrescentar contrapeso à empilhadeira","Pedir a uma pessoa para sentar na traseira","Nunca movimentar carga em excesso","Levantar a carga mais devagar"], a:2},
+   {q:"Como erguer os garfos com carga?", o:["Rapidamente, para ganhar tempo","Lentamente, para a carga ficar estável, e nunca usando apenas um garfo","Usando só um garfo quando a carga é leve","Com a máquina em movimento"], a:1},
+   {q:"Ao terminar o trabalho e estacionar a empilhadeira, o operador deve:", o:["Deixar a chave no contato para o próximo turno","Deixar os garfos levantados","Desligar e retirar a chave, acionar o freio, deixar os controles em neutro e os garfos abaixados","Estacionar em frente à saída de emergência"], a:2},
+   {q:"Há uma mancha de óleo no caminho. O que fazer?", o:["Passar rápido por cima","Evitar a passagem: a empilhadeira pode derrapar ou tombar","Passar de ré","Ignorar, se a carga for leve"], a:1}
+ ]}
+];
+const PASS = 0.7;
+const KEY = "nr11-curso-v1";
+let S = {passed:{}, scores:{}};
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+
+const app = document.getElementById("app");
+const img = n => `img/s-${String(n).padStart(2,"0")}.jpg`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function unlocked(id){ return id === 1 || !!S.passed[id-1]; }
+function allDone(){ return MODS.every(m => S.passed[m.id]); }
+function progress(){
+  const p = Math.round(MODS.filter(m => S.passed[m.id]).length / MODS.length * 100);
+  document.getElementById("bar").style.width = p + "%";
+  document.getElementById("pct").textContent = p + "%";
+}
+
+function viewHome(){
+  const cur = MODS.find(m => !S.passed[m.id]);
+  app.innerHTML = `
+  <section class="hero">
+    <img src="${img(1)}" alt="Capa do treinamento: Segurança do trabalho, treinamento para operador de empilhadeira">
+    <div class="tx">
+      <div class="eyebrow" style="color:#F2B705">Segurança do trabalho</div>
+      <h1>Treinamento para operador de empilhadeira</h1>
+      <p>Parte teórica da NR-11, em 5 módulos. Estude cada módulo e faça a avaliação: com 70% de acertos, o próximo é liberado.</p>
+    </div>
+  </section>
+  <div class="notice"><b>Importante:</b> este curso online cobre a <b>parte teórica</b>. A NR-11 exige também o treinamento prático na máquina, feito presencialmente com o instrutor. Só com as duas partes o operador fica habilitado.</div>
+  <div class="mods">
+    ${MODS.map(m => {
+      const done = !!S.passed[m.id], open = unlocked(m.id), isCur = cur && cur.id === m.id;
+      const st = done ? `Concluído<br>${S.scores[m.id]}%` : open ? "Disponível" : "Bloqueado";
+      return `<button class="mod ${done?"done":""} ${isCur?"cur":""}" data-m="${m.id}" ${open?"":"disabled"}>
+        <span class="n">${done?"✓":m.id}</span>
+        <span><h3>Módulo ${m.id} · ${esc(m.title)}</h3><small>${esc(m.sub)}</small></span>
+        <span class="st">${st}</span></button>`;
+    }).join("")}
+    <button class="mod ${allDone()?"cur":""}" data-m="fim" ${allDone()?"":"disabled"}>
+      <span class="n">★</span>
+      <span><h3>Conclusão</h3><small>Gere o comprovante da parte teórica</small></span>
+      <span class="st">${allDone()?"Disponível":"Conclua os 5 módulos"}</span></button>
+  </div>
+  ${Object.keys(S.passed).length ? `<div class="row"><button class="btn sec" id="reset">Recomeçar do zero</button></div>` : ""}`;
+  app.querySelectorAll(".mod").forEach(b => b.onclick = () => go(b.dataset.m === "fim" ? "conclusao" : "modulo-" + b.dataset.m));
+  const r = document.getElementById("reset");
+  if (r) r.onclick = () => { if (r.dataset.c) { S = {passed:{}, scores:{}}; save(); viewHome(); progress(); } else { r.dataset.c = 1; r.textContent = "Toque de novo para confirmar"; } };
+}
+
+function lessonHTML(l){
+  const body = (l.p||[]).map(t => `<p>${t}</p>`).join("") + (l.list ? `<ul>${l.list.map(t => `<li>${t}</li>`).join("")}</ul>` : "") + (l.note ? `<span class="tag">${l.note}</span>` : "");
+  if (l.gallery) return `<article class="lesson"><div class="tx"><h3>${l.h}</h3>${body}</div><div class="gallery">${l.gallery.map(n => `<img loading="lazy" src="${img(n)}" alt="Foto de acidente com empilhadeira">`).join("")}</div></article>`;
+  return `<article class="lesson"><img loading="lazy" src="${img(l.img)}" alt="Slide: ${esc(l.h.replace(/<[^>]+>/g,""))}"><div class="tx"><h3>${l.h}</h3>${body}</div></article>`;
+}
+
+function viewModule(id){
+  const m = MODS.find(x => x.id === id);
+  if (!m || !unlocked(id)) return go("inicio");
+  app.innerHTML = `
+  <div class="mhead"><div class="eyebrow">Módulo ${m.id} de ${MODS.length}</div><h2>${esc(m.title)}</h2></div>
+  ${m.reflect ? `<div class="reflect"><b>Antes de começar, pense:</b><ol><li>O que você entende por dirigir defensivamente?</li><li>Cite exemplos dessa maneira de dirigir no seu dia a dia.</li><li>Defina, de maneira simples, o que é um acidente.</li></ol></div>` : ""}
+  ${m.lessons.map(lessonHTML).join("")}
+  <div class="row"><button class="btn" id="toquiz">Fazer a avaliação do módulo</button><button class="btn sec" id="back">Voltar ao início</button></div>`;
+  document.getElementById("toquiz").onclick = () => go("avaliacao-" + id);
+  document.getElementById("back").onclick = () => go("inicio");
+  window.scrollTo(0,0);
+}
+
+function viewQuiz(id){
+  const m = MODS.find(x => x.id === id);
+  if (!m || !unlocked(id)) return go("inicio");
+  app.innerHTML = `
+  <div class="mhead"><div class="eyebrow">Avaliação · Módulo ${m.id}</div><h2>${esc(m.title)}</h2><p style="color:var(--soft);margin:6px 0 0">${m.quiz.length} perguntas · mínimo de 70% de acertos</p></div>
+  <form id="qf">${m.quiz.map((q,i) => `
+    <div class="q" data-i="${i}"><h4>${i+1}. ${esc(q.q)}</h4>
+    ${q.o.map((o,j) => `<label class="opt"><input type="radio" name="q${i}" value="${j}"><span>${esc(o)}</span></label>`).join("")}
+    <div class="fb"></div></div>`).join("")}
+    <div class="err" id="qerr"></div>
+    <div class="row"><button class="btn" type="submit">Corrigir</button><button class="btn sec" type="button" id="back">Rever o módulo</button></div>
+  </form><div id="res"></div>`;
+  document.getElementById("back").onclick = () => go("modulo-" + id);
+  document.getElementById("qf").onsubmit = e => {
+    e.preventDefault();
+    const ans = m.quiz.map((q,i) => { const c = app.querySelector(`input[name=q${i}]:checked`); return c ? +c.value : null; });
+    if (ans.some(a => a === null)) { document.getElementById("qerr").textContent = "Responda todas as perguntas antes de corrigir."; return; }
+    document.getElementById("qerr").textContent = "";
+    let ok = 0;
+    m.quiz.forEach((q,i) => {
+      const box = app.querySelector(`.q[data-i="${i}"]`);
+      box.querySelectorAll(".opt").forEach((lab,j) => { lab.classList.remove("right","wrong"); if (j === q.a) lab.classList.add("right"); else if (j === ans[i]) lab.classList.add("wrong"); });
+      const right = ans[i] === q.a; if (right) ok++;
+      box.querySelector(".fb").innerHTML = right ? `<span style="color:var(--ok)">Correto.</span>` : `<span style="color:var(--bad)">Resposta correta: ${esc(q.o[q.a])}</span>`;
+    });
+    const pct = Math.round(ok / m.quiz.length * 100), pass = ok / m.quiz.length >= PASS;
+    if (pass) { S.passed[id] = true; S.scores[id] = Math.max(pct, S.scores[id] || 0); save(); progress(); }
+    const next = MODS.find(x => x.id === id + 1);
+    document.getElementById("res").innerHTML = `
+      <div class="result ${pass?"ok":"no"}">${pass ? `Aprovado: ${ok} de ${m.quiz.length} (${pct}%).` : `Você acertou ${ok} de ${m.quiz.length} (${pct}%). Reveja o módulo e tente de novo.`}</div>
+      <div class="row">${pass ? (next ? `<button class="btn" id="nx">Ir para o módulo ${next.id}</button>` : `<button class="btn" id="nx">Ir para a conclusão</button>`) : `<button class="btn" id="again">Tentar de novo</button><button class="btn sec" id="rev">Rever o módulo</button>`}</div>`;
+    const nx = document.getElementById("nx"); if (nx) nx.onclick = () => go(next ? "modulo-" + next.id : "conclusao");
+    const ag = document.getElementById("again"); if (ag) ag.onclick = () => viewQuiz(id);
+    const rv = document.getElementById("rev"); if (rv) rv.onclick = () => go("modulo-" + id);
+    document.getElementById("res").scrollIntoView({behavior:"smooth", block:"center"});
+  };
+  window.scrollTo(0,0);
+}
+
+function code(str){ let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).toUpperCase().padStart(7,"0"); }
+function cpfOk(v){ const d = v.replace(/\D/g,""); if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false; for (const t of [9,10]) { let s = 0; for (let i = 0; i < t; i++) s += +d[i] * (t + 1 - i); const r = (s * 10) % 11 % 10; if (r !== +d[t]) return false; } return true; }
+function fmtCpf(v){ const d = v.replace(/\D/g,"").slice(0,11); return d.replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2"); }
+
+function viewEnd(){
+  if (!allDone()) return go("inicio");
+  const f = S.form || {};
+  app.innerHTML = `
+  <div class="mhead"><div class="eyebrow">Conclusão</div><h2>Parabéns! Você concluiu a parte teórica.</h2></div>
+  <p>Preencha seus dados para gerar o comprovante. Ele aparece na tela e chega ao seu e-mail como certificado em PDF, com cópia para a empresa responsável pelo treinamento.</p>
+  <form id="ef">
+    <label class="f" for="nm">Nome completo</label><input class="t" id="nm" autocomplete="name" value="${esc(f.nome||"")}">
+    <label class="f" for="cp">CPF</label><input class="t" id="cp" inputmode="numeric" value="${esc(f.cpf||"")}">
+    <label class="f" for="ml">Seu e-mail</label><input class="t" id="ml" type="email" inputmode="email" autocomplete="email" value="${esc(f.email||"")}">
+    <label class="f" for="em">Empresa</label><input class="t" id="em" value="${esc(f.empresa||"")}">
+    <label class="f" for="un">Unidade / site</label><input class="t" id="un" value="${esc(f.unidade||"")}">
+    <div class="err" id="ferr"></div>
+    <p style="font-size:14px;color:var(--soft)">Ao gerar o comprovante, estes dados são enviados por e-mail para você e para a empresa responsável pelo treinamento, que guarda um registro da conclusão.</p>
+    <div class="row"><button class="btn" type="submit">Gerar e enviar por e-mail</button><button class="btn sec" type="button" id="back">Voltar ao início</button></div>
+  </form><div id="cert"></div>`;
+  const cp = document.getElementById("cp");
+  cp.oninput = () => { cp.value = fmtCpf(cp.value); };
+  document.getElementById("back").onclick = () => go("inicio");
+  document.getElementById("ef").onsubmit = e => {
+    e.preventDefault();
+    const nome = document.getElementById("nm").value.trim(), cpf = cp.value.trim(), empresa = document.getElementById("em").value.trim(), unidade = document.getElementById("un").value.trim();
+    const email = document.getElementById("ml").value.trim();
+    const err = document.getElementById("ferr");
+    if (nome.split(/\s+/).length < 2) { err.textContent = "Informe o nome completo."; return; }
+    if (!cpfOk(cpf)) { err.textContent = "CPF inválido. Confira os números."; return; }
+    if (!emailOk(email)) { err.textContent = "E-mail inválido. Confira o endereço."; return; }
+    if (!empresa) { err.textContent = "Informe a empresa."; return; }
+    err.textContent = "";
+    if (!S.doneAt) S.doneAt = new Date().toISOString();
+    S.form = {nome, cpf, email, empresa, unidade}; save();
+    renderCert(true);
+  };
+  if (S.form && S.doneAt) renderCert();
+  window.scrollTo(0,0);
+}
+
+function renderCert(enviarAgora){
+  const f = S.form, dt = new Date(S.doneAt);
+  const data = dt.toLocaleDateString("pt-BR"), hora = dt.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  const media = Math.round(MODS.reduce((s,m) => s + (S.scores[m.id]||0), 0) / MODS.length);
+  const cod = code(f.nome + f.cpf + S.doneAt);
+  const txt = `COMPROVANTE — PARTE TEÓRICA NR-11 (Operador de Empilhadeira)\nNome: ${f.nome}\nCPF: ${f.cpf}\nEmpresa: ${f.empresa}${f.unidade?" / "+f.unidade:""}\nConcluído em: ${data} às ${hora}\n` + MODS.map(m => `Módulo ${m.id} – ${m.title}: ${S.scores[m.id]}%`).join("\n") + `\nMédia: ${media}%\nCódigo: ${cod}\nPendente: treinamento prático presencial na máquina.`;
+  document.getElementById("cert").innerHTML = `
+  <div class="cert">
+    <h2>Comprovante de conclusão</h2>
+    <div class="sub">Parte teórica · Treinamento para operador de empilhadeira (NR-11)</div>
+    <p>Declaramos que <b>${esc(f.nome)}</b>, CPF <b>${esc(f.cpf)}</b>, da empresa <b>${esc(f.empresa)}</b>${f.unidade?` (${esc(f.unidade)})`:""}, concluiu a parte teórica do treinamento em <b>${data}</b>, às ${hora}, com aproveitamento médio de <b>${media}%</b>.</p>
+    <table>${MODS.map(m => `<tr><td>Módulo ${m.id} · ${esc(m.title)}</td><td>${S.scores[m.id]}%</td></tr>`).join("")}</table>
+    <p class="warn"><b>Atenção:</b> este comprovante não substitui o certificado de operador. A habilitação depende também do treinamento prático presencial na máquina, com avaliação do instrutor.</p>
+    <p class="code">Código: ${cod}</p>
+  </div>
+  <div class="send" id="send"></div>
+  <div class="row"><button class="btn sec" id="cpy">Copiar texto do comprovante</button></div>
+  <div id="cmsg" style="font-size:15px;margin-top:8px;color:var(--soft)"></div>`;
+  document.getElementById("cpy").onclick = async () => {
+    const msg = document.getElementById("cmsg");
+    try { await navigator.clipboard.writeText(txt); msg.textContent = "Copiado. Cole no WhatsApp ou no e-mail para o seu instrutor."; }
+    catch(e) { msg.textContent = "Não foi possível copiar. Tire um print da tela do comprovante."; }
+  };
+  const envio = {
+    key: cod + "|" + f.email, txt,
+    dados: {nome:f.nome, cpf:f.cpf, email:f.email, empresa:f.empresa, unidade:f.unidade||"", concluidoEm:S.doneAt, codigo:cod, media,
+            modulos: MODS.map(m => ({id:m.id, titulo:m.title, nota:S.scores[m.id]||0}))}
+  };
+  if (enviarAgora && !(S.sent && S.sent.key === envio.key)) enviar(envio); else showSend(envio);
+  document.getElementById("cert").scrollIntoView({behavior:"smooth"});
+}
+
+/* ---- Envio por e-mail (Google Apps Script; endereço em config.js) ---- */
+function emailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+function mailtoLink(envio){
+  const assunto = "Comprovante de conclusão: parte teórica NR-11 (" + envio.dados.nome + ")";
+  const cc = (window.EMAIL_EMPRESA || "").trim();
+  const enc = v => encodeURIComponent(v).replace(/%40/g, "@");
+  return "mailto:" + enc(envio.dados.email) + "?" + (cc ? "cc=" + enc(cc) + "&" : "") +
+         "subject=" + encodeURIComponent(assunto) + "&body=" + encodeURIComponent(envio.txt);
+}
+function showSend(envio, estado, detalhe){
+  const box = document.getElementById("send");
+  if (!box) return;
+  const s = S.sent && S.sent.key === envio.key ? S.sent : null;
+  const quando = s ? new Date(s.at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}) : "";
+  const plano_b = `<a class="btn sec" href="${mailtoLink(envio)}">Enviar pelo meu aplicativo de e-mail</a>`;
+  if (!window.ENVIO_URL) {
+    box.className = "send";
+    box.innerHTML = `<p>O envio automático ainda não está ativo. Use o botão abaixo para mandar o comprovante pelo seu e-mail.</p><div class="row">${plano_b}</div>`;
+  } else if (estado === "enviando") {
+    box.className = "send";
+    box.innerHTML = `<p>Enviando o certificado para <b>${esc(envio.dados.email)}</b>…</p>`;
+  } else if (estado === "erro") {
+    box.className = "send bad";
+    box.innerHTML = `<p><b>Não foi possível enviar o e-mail.</b> ${esc(detalhe||"")}</p><div class="row"><button class="btn" id="snd">Tentar de novo</button>${plano_b}</div>`;
+  } else if (s) {
+    box.className = "send ok";
+    box.innerHTML = `<p><b>Certificado enviado</b> em ${quando} para <b>${esc(s.para)}</b>, com cópia para a empresa. Confira também a caixa de spam.</p><div class="row"><button class="btn sec" id="snd">Reenviar por e-mail</button></div>`;
+  } else {
+    box.className = "send";
+    box.innerHTML = `<p>O certificado ainda não foi enviado.</p><div class="row"><button class="btn" id="snd">Enviar por e-mail</button></div>`;
+  }
+  const b = document.getElementById("snd");
+  if (b) b.onclick = () => enviar(envio);
+}
+async function enviar(envio){
+  if (!window.ENVIO_URL) return showSend(envio);
+  showSend(envio, "enviando");
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
+  try {
+    // corpo em texto puro: pedido "simples", sem pré-verificação de CORS no Apps Script
+    const r = await fetch(window.ENVIO_URL, {method:"POST", body: JSON.stringify(envio.dados), signal: ctl.signal});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.erro || "Resposta inesperada do servidor.");
+    S.sent = {key: envio.key, at: new Date().toISOString(), para: envio.dados.email}; save();
+    showSend(envio);
+  } catch(e) {
+    showSend(envio, "erro", e.name === "AbortError" ? "O servidor demorou demais para responder." :
+             e instanceof TypeError ? "Sem conexão com o servidor de envio." : (e.message || ""));
+  } finally { clearTimeout(t); }
+}
+
+function go(view){ if (location.hash !== "#" + view) location.hash = view; else route(); }
+function route(){
+  const h = location.hash.slice(1) || "inicio";
+  let mm;
+  if ((mm = h.match(/^modulo-(\d)$/))) viewModule(+mm[1]);
+  else if ((mm = h.match(/^avaliacao-(\d)$/))) viewQuiz(+mm[1]);
+  else if (h === "conclusao") viewEnd();
+  else viewHome();
+  progress();
+}
+document.getElementById("home").onclick = () => go("inicio");
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
