@@ -306,16 +306,15 @@ function viewEnd(){
   const f = S.form || {};
   app.innerHTML = `
   <div class="mhead"><div class="eyebrow">Conclusão</div><h2>Parabéns! Você concluiu a parte teórica.</h2></div>
-  <p>Preencha seus dados para gerar o comprovante. Ele aparece na tela e chega ao seu e-mail como certificado em PDF, com cópia para a empresa responsável pelo treinamento.</p>
+  <p>Preencha seus dados para gerar o comprovante. Ele aparece na tela, e o certificado em PDF vai para o responsável técnico, que o assina, com cópia para a empresa responsável pelo treinamento.</p>
   <form id="ef">
     <label class="f" for="nm">Nome completo</label><input class="t" id="nm" autocomplete="name" value="${esc(f.nome||"")}">
     <label class="f" for="cp">CPF</label><input class="t" id="cp" inputmode="numeric" value="${esc(f.cpf||"")}">
-    <label class="f" for="ml">Seu e-mail</label><input class="t" id="ml" type="email" inputmode="email" autocomplete="email" value="${esc(f.email||"")}">
     <label class="f" for="em">Empresa</label><input class="t" id="em" value="${esc(f.empresa||"")}">
     <label class="f" for="un">Unidade / site</label><input class="t" id="un" value="${esc(f.unidade||"")}">
     <div class="err" id="ferr"></div>
-    <p style="font-size:14px;color:var(--soft)">Ao gerar o comprovante, estes dados são enviados por e-mail para você e para a empresa responsável pelo treinamento, que guarda um registro da conclusão.</p>
-    <div class="row"><button class="btn" type="submit">Gerar e enviar por e-mail</button><button class="btn sec" type="button" id="back">Voltar ao início</button></div>
+    <p style="font-size:14px;color:var(--soft)">Ao gerar o comprovante, estes dados são enviados ao responsável técnico e à empresa responsável pelo treinamento, que guardam um registro da conclusão.</p>
+    <div class="row"><button class="btn" type="submit">Gerar e enviar o certificado</button><button class="btn sec" type="button" id="back">Voltar ao início</button></div>
   </form><div id="cert"></div>`;
   const cp = document.getElementById("cp");
   cp.oninput = () => { cp.value = fmtCpf(cp.value); };
@@ -323,15 +322,13 @@ function viewEnd(){
   document.getElementById("ef").onsubmit = e => {
     e.preventDefault();
     const nome = document.getElementById("nm").value.trim(), cpf = cp.value.trim(), empresa = document.getElementById("em").value.trim(), unidade = document.getElementById("un").value.trim();
-    const email = document.getElementById("ml").value.trim();
     const err = document.getElementById("ferr");
     if (nome.split(/\s+/).length < 2) { err.textContent = "Informe o nome completo."; return; }
     if (!cpfOk(cpf)) { err.textContent = "CPF inválido. Confira os números."; return; }
-    if (!emailOk(email)) { err.textContent = "E-mail inválido. Confira o endereço."; return; }
     if (!empresa) { err.textContent = "Informe a empresa."; return; }
     err.textContent = "";
     if (!S.doneAt) S.doneAt = new Date().toISOString();
-    S.form = {nome, cpf, email, empresa, unidade}; save();
+    S.form = {nome, cpf, empresa, unidade}; save();
     renderCert(true);
   };
   if (S.form && S.doneAt) renderCert();
@@ -362,22 +359,20 @@ function renderCert(enviarAgora){
     catch(e) { msg.textContent = "Não foi possível copiar. Tire um print da tela do comprovante."; }
   };
   const envio = {
-    key: cod + "|" + f.email, txt,
-    dados: {nome:f.nome, cpf:f.cpf, email:f.email, empresa:f.empresa, unidade:f.unidade||"", concluidoEm:S.doneAt, codigo:cod, media,
+    key: cod, txt,
+    dados: {nome:f.nome, cpf:f.cpf, empresa:f.empresa, unidade:f.unidade||"", concluidoEm:S.doneAt, codigo:cod, media,
             modulos: MODS.map(m => ({id:m.id, titulo:m.title, nota:S.scores[m.id]||0}))}
   };
   if (enviarAgora && !(S.sent && S.sent.key === envio.key)) enviar(envio); else showSend(envio);
   document.getElementById("cert").scrollIntoView({behavior:"smooth"});
 }
 
-/* ---- Envio por e-mail (Google Apps Script; endereço em config.js) ---- */
-function emailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+/* ---- Envio do certificado ao responsável técnico (Google Apps Script; endereço em config.js) ---- */
 function mailtoLink(envio){
   const assunto = "Comprovante de conclusão: parte teórica NR-11 (" + envio.dados.nome + ")";
-  const cc = (window.EMAIL_EMPRESA || "").trim();
+  const para = (window.EMAIL_EMPRESA || "").trim();
   const enc = v => encodeURIComponent(v).replace(/%40/g, "@");
-  return "mailto:" + enc(envio.dados.email) + "?" + (cc ? "cc=" + enc(cc) + "&" : "") +
-         "subject=" + encodeURIComponent(assunto) + "&body=" + encodeURIComponent(envio.txt);
+  return "mailto:" + enc(para) + "?subject=" + encodeURIComponent(assunto) + "&body=" + encodeURIComponent(envio.txt);
 }
 function showSend(envio, estado, detalhe){
   const box = document.getElementById("send");
@@ -387,19 +382,19 @@ function showSend(envio, estado, detalhe){
   const plano_b = `<a class="btn sec" href="${mailtoLink(envio)}">Enviar pelo meu aplicativo de e-mail</a>`;
   if (!window.ENVIO_URL) {
     box.className = "send";
-    box.innerHTML = `<p>O envio automático ainda não está ativo. Use o botão abaixo para mandar o comprovante pelo seu e-mail.</p><div class="row">${plano_b}</div>`;
+    box.innerHTML = `<p>O envio automático ainda não está ativo. Use o botão abaixo para mandar o comprovante à empresa pelo seu e-mail.</p><div class="row">${plano_b}</div>`;
   } else if (estado === "enviando") {
     box.className = "send";
-    box.innerHTML = `<p>Enviando o certificado para <b>${esc(envio.dados.email)}</b>…</p>`;
+    box.innerHTML = `<p>Enviando o certificado ao responsável técnico…</p>`;
   } else if (estado === "erro") {
     box.className = "send bad";
-    box.innerHTML = `<p><b>Não foi possível enviar o e-mail.</b> ${esc(detalhe||"")}</p><div class="row"><button class="btn" id="snd">Tentar de novo</button>${plano_b}</div>`;
+    box.innerHTML = `<p><b>Não foi possível enviar o certificado.</b> ${esc(detalhe||"")}</p><div class="row"><button class="btn" id="snd">Tentar de novo</button>${plano_b}</div>`;
   } else if (s) {
     box.className = "send ok";
-    box.innerHTML = `<p><b>Certificado enviado</b> em ${quando} para <b>${esc(s.para)}</b>, com cópia para a empresa. Confira também a caixa de spam.</p><div class="row"><button class="btn sec" id="snd">Reenviar por e-mail</button></div>`;
+    box.innerHTML = `<p><b>Certificado enviado</b> em ${quando} ao responsável técnico, para assinatura, com cópia para a empresa.${s.numero ? ` Número: <b>${esc(s.numero)}</b>.` : ""}</p><div class="row"><button class="btn sec" id="snd">Reenviar</button></div>`;
   } else {
     box.className = "send";
-    box.innerHTML = `<p>O certificado ainda não foi enviado.</p><div class="row"><button class="btn" id="snd">Enviar por e-mail</button></div>`;
+    box.innerHTML = `<p>O certificado ainda não foi enviado.</p><div class="row"><button class="btn" id="snd">Enviar o certificado</button></div>`;
   }
   const b = document.getElementById("snd");
   if (b) b.onclick = () => enviar(envio);
@@ -413,7 +408,7 @@ async function enviar(envio){
     const r = await fetch(window.ENVIO_URL, {method:"POST", body: JSON.stringify(envio.dados), signal: ctl.signal});
     const j = await r.json();
     if (!j.ok) throw new Error(j.erro || "Resposta inesperada do servidor.");
-    S.sent = {key: envio.key, at: new Date().toISOString(), para: envio.dados.email}; save();
+    S.sent = {key: envio.key, at: new Date().toISOString(), numero: j.numero || ""}; save();
     showSend(envio);
   } catch(e) {
     showSend(envio, "erro", e.name === "AbortError" ? "O servidor demorou demais para responder." :
